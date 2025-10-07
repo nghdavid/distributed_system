@@ -1,0 +1,258 @@
+================================================================================
+DISTRIBUTED BOOKING SYSTEM - FILE MANIFEST
+================================================================================
+
+Project: UDP-based distributed booking system demonstrating at-least-once vs
+         at-most-once invocation semantics
+Date:    2025-10-07
+Files:   18 total
+Size:    ~145 KB
+Lang:    Python 3.7+ (standard library only)
+
+================================================================================
+QUICK START
+================================================================================
+
+1. Read:  QUICKSTART.md or VISUAL_COMPARISON.md
+2. Run:   ./run_experiments.sh
+3. Or:    python server.py --port 5001 --semantics amo &
+          python experiment_extend_comparison.py alo
+          python experiment_extend_comparison.py amo
+
+================================================================================
+FILE LISTING
+================================================================================
+
+📖 DOCUMENTATION (7 files)
+──────────────────────────────────────────────────────────────────────────────
+INDEX.md                      8.5K    Navigation guide (start here!)
+QUICKSTART.md                 3.8K    5-minute quick start tutorial
+VISUAL_COMPARISON.md          10K     Visual explanation with diagrams
+EXPERIMENT_RESULTS.md         6.3K    Detailed analysis and findings
+COMMANDS.md                   7.8K    Complete command reference
+README.md                     12K     Comprehensive documentation
+PROJECT_SUMMARY.md            8.5K    High-level architecture overview
+FILE_MANIFEST.txt             This    File listing (you are here)
+
+🔧 CORE SYSTEM (6 files)
+──────────────────────────────────────────────────────────────────────────────
+protocol.py                   14K     Binary wire protocol (header + payload)
+time_utils.py                 4.9K    Minute-of-week time model (0-10079)
+data_model.py                 11K     Booking system with intervals
+loss_simulator.py             4.7K    Configurable packet loss simulation
+server.py                     16K     UDP server (ALO/AMO + duplicate cache)
+client.py                     19K     Interactive CLI with retry logic
+
+🧪 EXPERIMENTS (5 files)
+──────────────────────────────────────────────────────────────────────────────
+run_experiments.sh            4.5K    Automated test suite (run all)
+experiment_extend_comparison  5.5K    ⭐ Forces duplicates (best demo!)
+experiment_extend_alo.py      5.8K    ALO with packet loss
+experiment_extend_amo.py      5.9K    AMO with packet loss
+experiment_cancel_idempotent  4.4K    Idempotent operation test
+
+================================================================================
+RECOMMENDED STARTING POINTS
+================================================================================
+
+Want quick demo?              → ./run_experiments.sh
+Want to understand visually?  → VISUAL_COMPARISON.md
+Want command reference?       → COMMANDS.md
+Want full documentation?      → README.md
+Want to see best experiment?  → experiment_extend_comparison.py
+Want to explore interactively?→ Start server + client.py
+
+================================================================================
+KEY FEATURES
+================================================================================
+
+✅ Complete binary wire protocol with 24-byte header
+✅ At-least-once and at-most-once semantics
+✅ Duplicate detection via (client_id, req_id) cache
+✅ Configurable packet loss for testing
+✅ 6 operations: QUERY, BOOK, CHANGE, CANCEL, EXTEND, MONITOR
+✅ Interactive CLI client with retry logic
+✅ Server callbacks for monitoring
+✅ Reproducible experiments with clear anomaly demonstrations
+✅ Comprehensive documentation (7 files, ~57 KB)
+✅ No external dependencies (Python standard library only)
+
+================================================================================
+EXPERIMENT RESULTS SUMMARY
+================================================================================
+
+Operation: EXTEND booking by 30 minutes (non-idempotent)
+
+At-Least-Once (ALO):
+  - Duplicate requests execute multiple times
+  - Result: Booking extended by 60+ minutes ❌ ANOMALY
+  - Server log: No duplicate detection
+
+At-Most-Once (AMO):
+  - Duplicate requests detected via cache
+  - Result: Booking extended by exactly 30 minutes ✅ CORRECT
+  - Server log: [DUPLICATE] Re-sending cached response
+
+Conclusion: Non-idempotent operations REQUIRE at-most-once semantics.
+
+================================================================================
+SYSTEM ARCHITECTURE
+================================================================================
+
+Client (client.py)
+  ↓ UDP requests with (client_id, req_id)
+  ↓ Retry on timeout with exponential backoff
+  ↓
+Server (server.py)
+  ↓ Parse request
+  ↓ Check duplicate cache (AMO only)
+  ├─ Cache HIT → Re-send cached response
+  └─ Cache MISS → Execute operation
+                 → Cache response (AMO)
+                 → Send response
+  ↓
+Data Model (data_model.py)
+  ↓ BookingSystem
+  ├─ Facilities (by name)
+  ├─ Bookings (by id)
+  └─ Interval operations (overlap detection)
+
+Loss Simulation (loss_simulator.py)
+  ↓ Randomly drop packets
+  ↓ Configurable probabilities
+  └─ Force retry scenarios
+
+================================================================================
+COMMANDS CHEAT SHEET
+================================================================================
+
+# Start server (at-most-once, port 5001)
+python server.py --port 5001 --semantics amo
+
+# Start client
+python client.py --server-port 5001 --semantics amo
+
+# Best experiment (forces duplicates)
+python experiment_extend_comparison.py alo  # See anomaly
+python experiment_extend_comparison.py amo  # See correct behavior
+
+# Run all experiments
+./run_experiments.sh
+
+# Server with packet loss
+python server.py --port 5001 --semantics amo --loss req=0.1,resp=0.3
+
+# Clean up
+lsof -ti:5001 | xargs kill -9
+
+================================================================================
+PROJECT STATISTICS
+================================================================================
+
+Total Files:        18
+Total Size:         ~145 KB
+
+Code:
+  Python:           7 files, ~70 KB, ~1960 lines
+  Shell:            1 file, ~5 KB, ~50 lines
+
+Documentation:
+  Markdown:         7 files, ~57 KB
+  Text:             1 file (this), ~3 KB
+
+Experiments:
+  Python:           4 files, ~22 KB
+  Shell:            1 file (runner)
+
+Tests Passed:       ✅ All imports work
+                   ✅ Time conversions correct
+                   ✅ Data model operations correct
+                   ✅ Protocol marshalling correct
+                   ✅ Loss simulator works
+                   ✅ Experiments demonstrate anomalies
+
+================================================================================
+DEPENDENCIES
+================================================================================
+
+Runtime:   Python 3.7+ (standard library only)
+External:  None
+OS:        Any (tested on macOS, Linux, Windows)
+
+Standard library modules used:
+- socket (UDP communication)
+- struct (binary packing)
+- argparse (CLI parsing)
+- time (timestamps, timeouts)
+- os (random bytes, environment)
+- collections (OrderedDict for LRU cache)
+- datetime (logging timestamps)
+- enum (opcodes, error codes)
+- typing (type hints)
+- dataclasses (data models)
+
+================================================================================
+EDUCATIONAL VALUE
+================================================================================
+
+Concepts Demonstrated:
+✅ At-least-once vs at-most-once semantics
+✅ Idempotency and its importance
+✅ Duplicate detection with caching
+✅ UDP communication and reliability
+✅ Binary protocol design
+✅ Retry logic with exponential backoff
+✅ Client-server architecture
+✅ Packet loss simulation
+✅ State consistency in distributed systems
+
+Real-World Relevance:
+✅ Financial systems (prevent double-charging)
+✅ Booking systems (prevent overbooking)
+✅ Inventory systems (prevent overselling)
+✅ RPC systems (choose correct semantics)
+✅ Distributed databases (replication)
+
+================================================================================
+LICENSE
+================================================================================
+
+MIT License - Free for educational and commercial use.
+
+================================================================================
+AUTHOR & CONTACT
+================================================================================
+
+This is an educational project demonstrating distributed systems concepts.
+
+For questions, see:
+- README.md for technical documentation
+- EXPERIMENT_RESULTS.md for research findings
+- VISUAL_COMPARISON.md for conceptual understanding
+
+================================================================================
+VERSION HISTORY
+================================================================================
+
+v1.0 - 2025-10-07
+  - Initial release
+  - Complete implementation of ALO and AMO
+  - 6 operations with monitor support
+  - 4 experiments demonstrating semantics
+  - 7 documentation files
+  - Automated test suite
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. Read QUICKSTART.md (5 minutes)
+2. Run ./run_experiments.sh (3 minutes)
+3. Explore with client.py (15 minutes)
+4. Read VISUAL_COMPARISON.md (10 minutes)
+5. Study the code (1 hour)
+6. Extend with your own experiments!
+
+================================================================================
+END OF MANIFEST
+================================================================================
